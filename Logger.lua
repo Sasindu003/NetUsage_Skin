@@ -1,7 +1,13 @@
 local interval = 900 -- 15 minutes (900 seconds)
+local saveInterval = 60 -- Save totals to disk every 60 seconds
 local counter = 0
-local lastTotalBytes = 0
+local saveCounter = 0
+local lastRawBytes = 0
+local sessionDelta = 0
+local currentSSID = "Offline/Wired"
+local networkTotals = {}
 local initialized = false
+local isDirty = false
 
 function FormatBytes(bytes)
     if not bytes or bytes <= 0 then return "0 B" end
@@ -16,42 +22,117 @@ function FormatBytes(bytes)
     end
 end
 
-function LogUsage(manual)
-    local measure = SKIN:GetMeasure('TotalDownload')
-    if not measure then return end
-
-    local currentBytes = measure:GetValue()
-    local delta = currentBytes - lastTotalBytes
-    if delta < 0 then
-        delta = currentBytes
+function GetCurrentSSID()
+    local wifiMeasure = SKIN:GetMeasure('MeasureWiFi')
+    if not wifiMeasure then return "Offline/Wired" end
+    local ssid = wifiMeasure:GetStringValue()
+    if not ssid then return "Offline/Wired" end
+    ssid = ssid:match("^%s*(.-)%s*$") -- trim whitespace
+    if ssid == "" then
+        return "Offline/Wired"
     end
+    return ssid
+end
 
-    if manual then
-        lastTotalBytes = 0
-        counter = 0
-    else
-        lastTotalBytes = currentBytes
+function LoadTotals()
+    local path = SKIN:GetVariable('CURRENTPATH') .. 'NetworkTotals.txt'
+    local file = io.open(path, 'r')
+    if not file then return end
+    for line in file:lines() do
+        local bytesStr, ssid = line:match("^(%d+%.?%d*)|(.*)$")
+        if bytesStr and ssid and ssid ~= "" then
+            networkTotals[ssid] = tonumber(bytesStr) or 0
+        end
     end
+    file:close()
+end
 
-    local totalStr = measure:GetStringValue()
-    local deltaStr = FormatBytes(delta)
+function SaveTotals()
+    local path = SKIN:GetVariable('CURRENTPATH') .. 'NetworkTotals.txt'
+    local file = io.open(path, 'w')
+    if not file then return end
+    for ssid, bytes in pairs(networkTotals) do
+        file:write(string.format("%.0f|%s\n", bytes, ssid))
+    end
+    file:close()
+    isDirty = false
+end
+
+function Initialize()
+    LoadTotals()
+end
+
+function LogUsage(manual, customTag)
+    local totalBytes = networkTotals[currentSSID] or 0
+    local deltaStr = FormatBytes(sessionDelta)
+    local totalStr = FormatBytes(totalBytes)
     local logPath = SKIN:GetVariable('CURRENTPATH') .. 'UsageHistory.txt'
-    
+
     local file = io.open(logPath, 'a')
     if file then
-        local tag = manual and "Manual Reset" or "15-Min Auto"
-        file:write(string.format("%s | [%s] Used: %-10s | Cumulative: %s\n", 
-            os.date('%Y-%m-%d %H:%M:%S'), tag, deltaStr, totalStr))
+        local tag = customTag or (manual and "Manual Reset" or "15-Min Auto")
+        file:write(string.format("%s | [%s] [%s] Used: %-10s | Network Total: %s\n",
+            os.date('%Y-%m-%d %H:%M:%S'), currentSSID, tag, deltaStr, totalStr))
         file:close()
     end
+
+    sessionDelta = 0
+    if manual then
+        networkTotals[currentSSID] = 0
+        counter = 0
+    end
+    SaveTotals()
 end
 
 function Update()
+    local totalMeasure = SKIN:GetMeasure('TotalDownload')
+    if not totalMeasure then return "0 B" end
+
+    local currentRawBytes = totalMeasure:GetValue()
+    local detectedSSID = GetCurrentSSID()
+
     if not initialized then
-        local measure = SKIN:GetMeasure('TotalDownload')
-        if measure then
-            lastTotalBytes = measure:GetValue()
-            initialized = true
+        lastRawBytes = currentRawBytes
+        currentSSID = detectedSSID
+        if not networkTotals[currentSSID] then
+            networkTotals[currentSSID] = 0
+        end
+        initialized = true
+        return FormatBytes(networkTotals[currentSSID])
+    end
+
+    local delta = currentRawBytes - lastRawBytes
+    if delta < 0 then
+        delta = currentRawBytes
+    end
+    lastRawBytes = currentRawBytes
+
+    -- Handle switching to a different Wi-Fi network
+    if detectedSSID ~= currentSSID then
+        if sessionDelta > 0 then
+            LogUsage(false, "Network Switch")
+        else
+            SaveTotals()
+        end
+        currentSSID = detectedSSID
+        if not networkTotals[currentSSID] then
+            networkTotals[currentSSID] = 0
+        end
+        counter = 0
+        sessionDelta = 0
+    end
+
+    if delta > 0 then
+        networkTotals[currentSSID] = (networkTotals[currentSSID] or 0) + delta
+        sessionDelta = sessionDelta + delta
+        isDirty = true
+    end
+
+    saveCounter = saveCounter + 1
+    if saveCounter >= saveInterval then
+        saveCounter = 0
+        if isDirty then
+            SaveTotals()
         end
     end
 
@@ -60,4 +141,6 @@ function Update()
         counter = 0
         LogUsage(false)
     end
+
+    return FormatBytes(networkTotals[currentSSID])
 end
