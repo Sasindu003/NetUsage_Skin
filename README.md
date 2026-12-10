@@ -1,11 +1,12 @@
-# Rainmeter Download Monitor (`v1.0.0`)
+# Rainmeter Download Monitor (`v1.1.0`)
 
-A lightweight Rainmeter skin that displays real-time download speed and cumulative download usage, with automatic 15-minute and manual logging to `UsageHistory.txt`.
+A lightweight Rainmeter skin that displays real-time download speed and per-network cumulative download usage, with automatic 15-minute, network-switch, and manual logging to `UsageHistory.txt`.
 
 ## Features
-- **Real-time Download Speed & Total:** Uses Rainmeter's `NetIn` measure (`Download` and `TotalDownload`).
-- **Automatic Logging:** Logs data usage every 15 minutes (`15-Min Auto`) to `UsageHistory.txt`.
-- **Manual Reset & Log:** Middle-click or use the right-click context menu to save the current session and reset stats.
+- **Real-time Download Speed & Per-Network Total:** Uses Rainmeter's `NetIn` measure (`Download` and `TotalDownload`) alongside `WiFiStatus` (`MeasureWiFi`) to track cumulative usage per Wi-Fi SSID (or `Offline/Wired`).
+- **Persistent Network Totals:** Saves per-network totals to `NetworkTotals.txt` every 60 seconds and on log/reset/network switch.
+- **Automatic Logging:** Logs data usage every 15 minutes (`15-Min Auto`) and when switching networks (`Network Switch`) to `UsageHistory.txt`.
+- **Manual Reset & Log:** Middle-click or use the right-click context menu to save the current network's session and reset its total.
 - **Quick Task Manager Access:** Left-click to open Windows Task Manager.
 
 ## Quick Controls
@@ -13,10 +14,11 @@ A lightweight Rainmeter skin that displays real-time download speed and cumulati
 ![Quick Controls](controls.jpg)
 
 - **Left-Click:** Open Windows Task Manager.
-- **Middle-Click:** Log current session and reset stats.
+- **Middle-Click:** Log current network session and reset its total.
 - **Right-Click → Custom skin actions:**
-  - `Log & Reset Data Usage` — Save current usage to `UsageHistory.txt` and reset stats.
+  - `Log & Reset Current Network` — Save current network usage to `UsageHistory.txt` and reset its total.
   - `View Usage Log` — Open `UsageHistory.txt`.
+  - `View Saved Network Totals` — Open `NetworkTotals.txt`.
 
 ## How to Setup on PC
 1. **Install Rainmeter:** Download and install [Rainmeter](https://www.rainmeter.net/) (Windows).
@@ -29,6 +31,7 @@ A lightweight Rainmeter skin that displays real-time download speed and cumulati
 
 ## Files
 - `Download.ini` — Main Rainmeter skin configuration.
-- `Logger.lua` — Lua script handling 15-minute intervals, byte formatting, and `UsageHistory.txt` logging.
+- `Logger.lua` — Lua script handling per-network tracking, 15-minute/network-switch logging, byte formatting, and `NetworkTotals.txt` persistence.
 - `UsageHistory.txt` — Log file storing timestamped usage records.
+- `NetworkTotals.txt` — Stores persistent cumulative download totals per network.
 - `controls.jpg` — Quick controls preview image.
