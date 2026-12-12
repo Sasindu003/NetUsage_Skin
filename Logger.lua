@@ -71,7 +71,7 @@ function LogUsage(manual, customTag)
     local file = io.open(logPath, 'a')
     if file then
         local tag = customTag or (manual and "Manual Reset" or "15-Min Auto")
-        file:write(string.format("%s | [%s] [%s] Used: %-10s | Network Total: %s\n",
+        file:write(string.format("%s | [%s] [%s] Used (Up+Down): %-10s | Network Total: %s\n",
             os.date('%Y-%m-%d %H:%M:%S'), currentSSID, tag, deltaStr, totalStr))
         file:close()
     end
@@ -85,7 +85,7 @@ function LogUsage(manual, customTag)
 end
 
 function Update()
-    local totalMeasure = SKIN:GetMeasure('TotalDownload')
+    local totalMeasure = SKIN:GetMeasure('TotalUsage')
     if not totalMeasure then return "0 B" end
 
     local currentRawBytes = totalMeasure:GetValue()
