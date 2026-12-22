@@ -1,17 +1,16 @@
-# Rainmeter Network Usage Monitor (`v1.3.0`)
+# Rainmeter Network Usage Monitor (`v1.3.1`)
 
-A Rainmeter skin that tracks combined upload + download speed and per-network (Wi-Fi SSID) data usage, now with customizable font colors from the context menu.
+A Rainmeter skin that tracks combined upload + download speed and per-network (Wi-Fi SSID) data usage, with a streamlined font color toggle.
 
-## What's New in `v1.3.0`
-- **Font Color Switcher:** Added `"Font Color: White"` and `"Font Color: Black"` options to the right-click context menu.
-- **Persistent Theme Variables:** Uses `!WriteKeyValue` and `!SetVariable` to save `FontColor` and `FontColor2` across skin reloads.
-- **Dynamic Meter Updates:** Enabled `DynamicVariables=1` on meters and escaped `&` as `&&` in `ContextTitle`.
+## What's New in `v1.3.1`
+- **Single Font Color Toggle:** Replaced the separate `"Font Color: White"` and `"Font Color: Black"` context menu items with a single `"Toggle Black/White Font"` option.
+- **Lua-Powered Theme Toggle:** Added `ToggleFontColor()` in `Logger.lua` to inspect the current `FontColor`, switch between Black and White, persist the values, and redraw meters.
 
 ## Features
 - Real-time combined network speed (`NetTotal`) and per-network cumulative total.
 - Per-network Wi-Fi SSID detection (`WiFiStatus`) with `"Offline/Wired"` fallback.
 - Persistent per-network totals (`NetworkTotals.txt`) and session logging (`UsageHistory.txt`).
-- Instant White/Black font color switching via right-click menu.
+- One-click Black/White font color toggle in the context menu.
 
 ## Quick Controls
 
@@ -23,7 +22,7 @@ A Rainmeter skin that tracks combined upload + download speed and per-network (W
   - `Log & Reset Current Network` — Save current network usage and reset its counter.
   - `View Usage Log` — Open `UsageHistory.txt`.
   - `View Saved Network Totals` — Open `NetworkTotals.txt`.
-  - `Font Color: White` / `Font Color: Black` — Switch text color.
+  - `Toggle Black/White Font` — Switch between Black and White text.
 
 ## How to Setup on PC
 1. **Install Rainmeter:** Download and install [Rainmeter](https://www.rainmeter.net/) (Windows).
@@ -35,8 +34,8 @@ A Rainmeter skin that tracks combined upload + download speed and per-network (W
 4. **Load the Skin:** Open **Manage Rainmeter**, navigate to `Download\Download.ini`, and click **Load**.
 
 ## Files
-- `Download.ini` — Skin configuration with font color context menu actions.
-- `Logger.lua` — Per-network tracking and `UsageHistory.txt` logging.
+- `Download.ini` — Skin configuration calling `ToggleFontColor()`.
+- `Logger.lua` — Per-network tracking, logging, and `ToggleFontColor()` implementation.
 - `NetworkTotals.txt` — Saved byte totals per SSID.
 - `UsageHistory.txt` — Timestamped usage history log.
 - `controls.jpg` — Quick controls preview image.

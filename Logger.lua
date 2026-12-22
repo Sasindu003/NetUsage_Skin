@@ -22,6 +22,26 @@ function FormatBytes(bytes)
     end
 end
 
+function ToggleFontColor()
+    local currentColor = SKIN:GetVariable('FontColor') or ""
+    local nextMain, nextSub
+
+    if currentColor:match("^255") then
+        nextMain = "0,0,0,220"
+        nextSub = "0,0,0,170"
+    else
+        nextMain = "255,255,255,220"
+        nextSub = "255,255,255,140"
+    end
+
+    SKIN:Bang('!WriteKeyValue', 'Variables', 'FontColor', nextMain)
+    SKIN:Bang('!WriteKeyValue', 'Variables', 'FontColor2', nextSub)
+    SKIN:Bang('!SetVariable', 'FontColor', nextMain)
+    SKIN:Bang('!SetVariable', 'FontColor2', nextSub)
+    SKIN:Bang('!UpdateMeter', '*')
+    SKIN:Bang('!Redraw')
+end
+
 function GetCurrentSSID()
     local wifiMeasure = SKIN:GetMeasure('MeasureWiFi')
     if not wifiMeasure then return "Offline/Wired" end
